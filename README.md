@@ -80,12 +80,29 @@
 
 | 压缩包 | 项目中的源码目录 | 解压后唯一顶层目录 |
 | --- | --- | --- |
-| [view.zip](view.zip) | `src/main/webapp/` | `webapp/` |
-| [controller.zip](controller.zip) | `src/main/java/edu/course/controller/` | `controller/` |
-| [service.zip](service.zip) | `src/main/java/edu/course/service/` | `service/` |
-| [dao.zip](dao.zip) | `src/main/java/edu/course/dao/` | `dao/` |
+| `view.zip` | `src/main/webapp/` | `webapp/` |
+| `controller.zip` | `src/main/java/edu/course/controller/` | `controller/` |
+| `service.zip` | `src/main/java/edu/course/service/` | `service/` |
+| `dao.zip` | `src/main/java/edu/course/dao/` | `dao/` |
 
-运行时请使用仓库中的完整 Maven 项目。公共 `model/`、`pom.xml` 和 `db/` 都保存在完整项目的相应位置。
+这四个提交包位于仓库根目录。公共 `model/`、`pom.xml` 和 `db/` 保存在完整项目的相应位置。
+
+## 从复现包构建
+
+从仓库的 `reproducible/` 目录下载四个同名 ZIP，并解压到同一个空目录。包内保留 Maven 工程的相对路径。其中 `dao.zip` 带有公共 Model、Maven 配置、数据库初始化脚本和运行说明。解压后，目标目录的根目录会有 `pom.xml`，各层源码会合并到 `src/`。 [复现包下载目录](https://github.com/jiexushengmouhuangzhong/course-system-lab01/tree/main/reproducible)
+
+在 Windows PowerShell 中，切到刚下载的四个复现包所在目录后执行。
+
+```powershell
+$project = New-Item -ItemType Directory -Path '.\course-system-restored'
+foreach ($archive in 'view.zip', 'controller.zip', 'service.zip', 'dao.zip') {
+    Expand-Archive -LiteralPath $archive -DestinationPath $project.FullName
+}
+Set-Location -LiteralPath $project.FullName
+mvn clean package
+```
+
+macOS 或 Linux 上可以用 `unzip -d <同一个空目录>` 分别解压四个包，再进入该目录执行 `mvn clean package`。WAR 生成后，根据上面的步骤初始化 PostgreSQL 并部署到 Tomcat。
 
 ## 验收记录
 
@@ -95,10 +112,10 @@
 | --- | --- |
 | T01–T05 | 两个实验账号均可登录，错误凭证返回 401，缺失、空白和重复参数返回 400。 |
 | T06–T11 | 未登录时返回 401。登录后返回 CS001、CS002、CS004。刷新保留会话，清除 Cookie 后提示重新登录。再次错误登录会使旧会话失效。 |
-| T12–T13 | DAO 返回四门课，Service 返回三门可选课程。用完整源码和 JDK 17 执行干净构建，并将 WAR 部署到 Tomcat。 |
+| T12–T13 | DAO 返回四门课，Service 返回三门可选课程。从四个复现包在空目录还原工程，用 JDK 17 构建 WAR 并部署到 Tomcat。 |
 | T14 | 将 CS003 的剩余名额设为 1 后立即出现在 API 中，恢复为 0 后从结果消失。 |
 | T15 | 停止测试数据库后，已认证课程查询和登录均返回 500 `INTERNAL_ERROR`。数据库重启后复测成功，统一数据已恢复。 |
-| 补充 | 已验证无可选课程页面、JSON 字符串转义、窄屏表格滚动和四个 ZIP 与源码逐文件一致。 |
+| 补充 | 已验证无可选课程页面、JSON 字符串转义、窄屏表格滚动和两套 ZIP 与源码逐文件一致。 |
 
 会话失效通过清除 Cookie 验证，1800 秒闲置上限通过检查 Servlet 配置确认。上述验收用例未发现已知问题。
 
