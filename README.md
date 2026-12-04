@@ -72,7 +72,31 @@
 | Service | `src/main/java/edu/course/service/` | 精确校验账号密码，筛选剩余名额大于零的课程。 |
 | DAO | `src/main/java/edu/course/dao/` | 执行 JDBC 参数化查询、映射记录和释放资源。 |
 
-公共 `model/` 包包含指南给出的三个 record。根目录留存四个独立的源码 ZIP，解压后分别得到 `webapp/`、`controller/`、`service/`、`dao/`。
+公共 `model/` 包包含指南给出的三个 record。
+
+## 从四个 ZIP 还原项目
+
+把四个 ZIP 解压到**同一个空目录**。各包内的路径都以 Maven 项目根目录为基准，解压后会合并成完整的 `src/`。
+
+| 压缩包 | 内容 |
+| --- | --- |
+| `view.zip` | `src/main/webapp/` 和运行截图 |
+| `controller.zip` | `src/main/java/edu/course/controller/` |
+| `service.zip` | `src/main/java/edu/course/service/` |
+| `dao.zip` | DAO、公共 `model/`、`pom.xml`、`db/`、README 和 `.gitignore` |
+
+Windows PowerShell 示例，在存放四个 ZIP 的目录运行。
+
+```powershell
+$project = New-Item -ItemType Directory -Path '.\course-system-restored'
+foreach ($archive in 'view.zip', 'controller.zip', 'service.zip', 'dao.zip') {
+    Expand-Archive -LiteralPath $archive -DestinationPath $project.FullName
+}
+Set-Location -LiteralPath $project.FullName
+mvn clean package
+```
+
+构建得到 `target/course-system.war` 后，按上文步骤初始化 PostgreSQL 并部署到 Tomcat。连接地址和密码按目标电脑上的环境设置。
 
 ## 验收记录
 
@@ -82,7 +106,7 @@
 | --- | --- |
 | T01–T05 | 两个实验账号均可登录，错误凭证返回 401，缺失、空白和重复参数返回 400。 |
 | T06–T11 | 未登录时返回 401。登录后返回 CS001、CS002、CS004。刷新保留会话，清除 Cookie 后提示重新登录。再次错误登录会使旧会话失效。 |
-| T12–T13 | DAO 返回四门课，Service 返回三门可选课程。用 JDK 17 执行干净构建，并将 WAR 部署至 Tomcat。 |
+| T12–T13 | DAO 返回四门课，Service 返回三门可选课程。在空目录仅用四个 ZIP 还原工程，再用 JDK 17 构建并部署 WAR。 |
 | T14 | 将 CS003 的剩余名额设为 1 后立即出现在 API 中，恢复为 0 后从结果消失。 |
 | T15 | 停止测试数据库后，已认证课程查询和登录均返回 500 `INTERNAL_ERROR`。数据库重启后复测成功，统一数据已恢复。 |
 | 补充 | 已验证无可选课程页面、JSON 字符串转义、窄屏表格滚动和四个 ZIP 与源码逐文件一致。 |
