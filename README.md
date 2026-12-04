@@ -87,6 +87,25 @@
 
 这四个提交包位于仓库根目录。公共 `model/`、`pom.xml` 和 `db/` 保存在完整项目的相应位置。
 
+### 用根目录四个提交包复现
+
+下载根目录的四个 ZIP，并下载 `common.zip`。公共包提供三个 Model 类、`pom.xml`、数据库初始化脚本和运行说明。把五个 ZIP 放在同一目录。 [下载 common.zip](https://github.com/jiexushengmouhuangzhong/course-system-lab01/blob/main/reproducible/support/common.zip)
+
+在 Windows PowerShell 中，从下载目录执行以下命令。公共包先建立 Maven 目录结构，再把四层源码解压到相应位置。
+
+```powershell
+$project = (New-Item -ItemType Directory -Path '.\course-system-restored').FullName
+Expand-Archive -LiteralPath 'common.zip' -DestinationPath $project
+Expand-Archive -LiteralPath 'view.zip' -DestinationPath (Join-Path $project 'src/main')
+foreach ($archive in 'controller.zip', 'service.zip', 'dao.zip') {
+    Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $project 'src/main/java/edu/course')
+}
+Set-Location -LiteralPath $project
+mvn clean package
+```
+
+macOS 或 Linux 上可以将 `common.zip` 解压到空目录，将 `view.zip` 解压到该目录的 `src/main/`，将其他三个提交包解压到 `src/main/java/edu/course/`。构建后按上面的步骤配置 PostgreSQL 并部署 WAR。
+
 ## 从复现包构建
 
 从仓库的 `reproducible/` 目录下载四个同名 ZIP，并解压到同一个空目录。包内保留 Maven 工程的相对路径。其中 `dao.zip` 带有公共 Model、Maven 配置、数据库初始化脚本和运行说明。解压后，目标目录的根目录会有 `pom.xml`，各层源码会合并到 `src/`。 [复现包下载目录](https://github.com/jiexushengmouhuangzhong/course-system-lab01/tree/main/reproducible)
@@ -112,11 +131,11 @@ macOS 或 Linux 上可以用 `unzip -d <同一个空目录>` 分别解压四个�
 | --- | --- |
 | T01–T05 | 两个实验账号均可登录，错误凭证返回 401，缺失、空白和重复参数返回 400。 |
 | T06–T11 | 未登录时返回 401。登录后返回 CS001、CS002、CS004。刷新保留会话，清除 Cookie 后提示重新登录。再次错误登录会使旧会话失效。 |
-| T12–T13 | DAO 返回四门课，Service 返回三门可选课程。从四个复现包在空目录还原工程，用 JDK 17 构建 WAR 并部署到 Tomcat。 |
+| T12–T13 | DAO 返回四门课，Service 返回三门可选课程。已从四个提交包和公共包还原工程，也已从四个复现包还原工程。使用 JDK 17 构建并部署 WAR。 |
 | T14 | 将 CS003 的剩余名额设为 1 后立即出现在 API 中，恢复为 0 后从结果消失。 |
 | T15 | 停止测试数据库后，已认证课程查询和登录均返回 500 `INTERNAL_ERROR`。数据库重启后复测成功，统一数据已恢复。 |
 | 补充 | 已验证无可选课程页面、JSON 字符串转义、窄屏表格滚动和两套 ZIP 与源码逐文件一致。 |
 
 会话失效通过清除 Cookie 验证，1800 秒闲置上限通过检查 Servlet 配置确认。上述验收用例未发现已知问题。
 
-运行截图：[学生登录](screenshots/login.png) · [可选课程](screenshots/courses.png)
+运行截图见 [学生登录](https://github.com/jiexushengmouhuangzhong/course-system-lab01/blob/main/screenshots/login.png) 和 [可选课程](https://github.com/jiexushengmouhuangzhong/course-system-lab01/blob/main/screenshots/courses.png)。
