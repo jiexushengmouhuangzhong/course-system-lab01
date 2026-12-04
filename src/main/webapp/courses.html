@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>可选课程 | 高校选课系统</title>
+  <link rel="stylesheet" href="./css/main.css">
+  <script src="./js/courses.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell">高校选课系统</div>
+  </header>
+  <main class="shell courses-layout">
+    <div class="page-heading">
+      <h1 id="courses-title">可选课程</h1>
+      <p id="course-count" class="muted" hidden></p>
+    </div>
+    <p id="courses-message" class="notice" role="status">正在加载课程…</p>
+    <button id="retry" type="button" class="secondary" hidden>重试</button>
+    <div id="course-list" class="surface table-wrap" role="region"
+         aria-labelledby="courses-title" tabindex="0" hidden>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">课程编号</th>
+            <th scope="col">课程名称</th>
+            <th scope="col">教师姓名</th>
+            <th scope="col" class="numeric">学分</th>
+            <th scope="col" class="numeric">课程容量</th>
+            <th scope="col" class="numeric">剩余名额</th>
+          </tr>
+        </thead>
+        <tbody id="course-rows"></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

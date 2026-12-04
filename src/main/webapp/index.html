@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学生登录 | 高校选课系统</title>
+  <link rel="stylesheet" href="./css/main.css">
+  <script src="./js/login.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell">高校选课系统</div>
+  </header>
+  <main class="shell login-layout">
+    <section class="surface login-panel" aria-labelledby="login-title">
+      <h1 id="login-title">学生登录</h1>
+      <form id="login-form" method="post" action="./api/login" autocomplete="off">
+        <label for="student-id">学号</label>
+        <input id="student-id" name="studentId" type="text" required>
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" required>
+        <p id="login-message" class="notice" role="status" hidden></p>
+        <button type="submit">登录</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
